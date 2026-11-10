@@ -1,0 +1,7 @@
+com\snkrlab\analytics\SecurityConfig.class
+com\snkrlab\analytics\NavegacionConsumer.class
+com\snkrlab\analytics\RecomendacionController.class
+com\snkrlab\analytics\RecomendacionService$Recomendacion.class
+com\snkrlab\analytics\RecomendacionService.class
+com\snkrlab\analytics\KafkaConfig.class
+com\snkrlab\analytics\AnalyticsApplication.class

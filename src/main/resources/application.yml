@@ -1,0 +1,28 @@
+server:
+  port: 8088
+spring:
+  application:
+    name: ms-recomendaciones
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: snkrlab-analytics-recommendations
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      properties:
+        allow.auto.create.topics: false
+    listener:
+      ack-mode: record
+      concurrency: 1
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          tenant-id: ${AZURE_TENANT_ID}
+app:
+  seguridad:
+    azure-client-id: ${AZURE_CLIENT_ID}
+    cognito-issuer: ${COGNITO_ISSUER}
+    cognito-client-id: ${COGNITO_CLIENT_ID}
