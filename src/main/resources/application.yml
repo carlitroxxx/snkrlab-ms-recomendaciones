@@ -22,6 +22,8 @@ spring:
         jwt:
           tenant-id: ${AZURE_TENANT_ID}
 app:
+  productos:
+    url: ${APPLICATION_CONFIG_PRODUCTOS_URL:http://ms-productos:8082/api/v1/productos}
   seguridad:
     azure-client-id: ${AZURE_CLIENT_ID}
     cognito-issuer: ${COGNITO_ISSUER}
