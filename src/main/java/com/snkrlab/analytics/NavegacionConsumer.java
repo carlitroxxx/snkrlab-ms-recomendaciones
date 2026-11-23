@@ -20,11 +20,12 @@ public class NavegacionConsumer {
         this.service = service;
     }
 
-    @KafkaListener(topics = "snkrlab-navegacion")
+    @KafkaListener(topics = {"snkrlab-navegacion", "snkrlab-carrito-eventos"})
     public void consumir(ConsumerRecord<String, String> record) {
         String usuario;
         long producto;
         int incremento;
+        Instant fechaEvento;
         try {
             JsonNode evento = mapper.readTree(record.value());
             if (evento == null || !evento.isObject()) throw new IllegalArgumentException();
@@ -42,7 +43,7 @@ public class NavegacionConsumer {
             };
             JsonNode fecha = evento.path("fechaHora");
             if (!fecha.isTextual()) throw new IllegalArgumentException();
-            Instant.parse(fecha.asText());
+            fechaEvento = Instant.parse(fecha.asText());
             JsonNode usuarioNode = evento.path("usuarioId");
             if (usuarioNode.isMissingNode() || usuarioNode.isNull()) return;
             if (!usuarioNode.isTextual()) throw new IllegalArgumentException();
@@ -54,6 +55,6 @@ public class NavegacionConsumer {
                     record.partition(), record.offset());
             return;
         }
-        service.registrar(usuario, producto, incremento);
+        service.registrar(usuario, producto, incremento, fechaEvento);
     }
 }
