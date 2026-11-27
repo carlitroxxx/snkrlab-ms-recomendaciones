@@ -1,6 +1,7 @@
 package com.snkrlab.analytics;
 
 import java.time.*;
+import com.snkrlab.analytics.PerfilRepository.Interaccion;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 import org.springframework.stereotype.Service;
@@ -8,40 +9,26 @@ import org.springframework.stereotype.Service;
 @Service
 public class RecomendacionService {
     private static final Duration VENTANA = Duration.ofDays(7);
-    private final Map<String, List<Interaccion>> historial = new HashMap<>();
+    private final PerfilRepository perfiles;
     private final CatalogoClient catalogo;
-    private record Interaccion(long producto, int incremento, Instant fecha) {}
+
     public record Recomendacion(Long productoId, long puntuacion) {}
 
-    public RecomendacionService(CatalogoClient catalogo) {
+    public RecomendacionService(CatalogoClient catalogo, PerfilRepository perfiles) {
+        this.perfiles = perfiles;
         this.catalogo = catalogo;
     }
 
-    public synchronized void registrar(String usuario, long producto, int incremento, Instant fecha) {
+    public void registrar(String usuario, long producto, int incremento, Instant fecha, String eventoId) {
         Instant ahora = Instant.now();
-        purgar(ahora);
-        // No permitir que fechas futuras prolonguen artificialmente el interes.
         if (!fecha.isAfter(ahora.minus(VENTANA)) || fecha.isAfter(ahora)) return;
-        historial.computeIfAbsent(usuario, key -> new ArrayList<>())
-                .add(new Interaccion(producto, incremento, fecha));
+        perfiles.guardar(usuario, eventoId, producto, incremento, fecha);
     }
-
-    private void purgar(Instant ahora) {
-        Instant limite = ahora.minus(VENTANA);
-        historial.values().forEach(eventos -> eventos.removeIf(e -> !e.fecha().isAfter(limite)));
-        historial.values().removeIf(List::isEmpty);
-    }
-
-    private synchronized List<Interaccion> recientes(String usuario, Instant ahora) {
-        purgar(ahora);
-        return new ArrayList<>(historial.getOrDefault(usuario, List.of()));
-    }
-
     public List<Recomendacion> obtener(String usuario) {
         Instant ahora = Instant.now();
-        List<Interaccion> eventos = recientes(usuario, ahora);
+        List<Interaccion> eventos = perfiles.recientes(usuario, ahora);
         if (eventos.isEmpty()) return List.of();
-        // HTTP fuera del bloqueo: una caida de Productos no bloquea el consumidor.
+        // El catálogo se consulta al leer; el consumidor solo persiste interacciones.
         Map<Long, CatalogoClient.Producto> productos = catalogo.obtener();
         if (productos.isEmpty()) return List.of();
 

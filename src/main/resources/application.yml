@@ -22,6 +22,10 @@ spring:
         jwt:
           tenant-id: ${AZURE_TENANT_ID}
 app:
+  dynamodb:
+    region: ${AWS_REGION:us-east-1}
+    table: ${DYNAMODB_TABLE:snkrlab-recomendaciones}
+    endpoint: ${DYNAMODB_ENDPOINT:}
   productos:
     url: ${APPLICATION_CONFIG_PRODUCTOS_URL:http://ms-productos:8082/api/v1/productos}
   seguridad:

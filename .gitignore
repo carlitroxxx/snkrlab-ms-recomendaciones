@@ -5,3 +5,6 @@
 
 /recomendaciones.zip
 .idea/
+
+.m2/
+.test-tools/

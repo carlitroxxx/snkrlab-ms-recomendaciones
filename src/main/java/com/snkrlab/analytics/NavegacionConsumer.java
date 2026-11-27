@@ -55,6 +55,7 @@ public class NavegacionConsumer {
                     record.partition(), record.offset());
             return;
         }
-        service.registrar(usuario, producto, incremento, fechaEvento);
+        service.registrar(usuario, producto, incremento, fechaEvento,
+                record.topic() + ":" + record.partition() + ":" + record.offset());
     }
 }
