@@ -241,7 +241,7 @@ public class SecurityConfig {
                         )
                 )
                 .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/recomendaciones").authenticated()
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/v1/recomendaciones").authenticated()
                         .anyRequest().denyAll()
                 )
                 .oauth2ResourceServer(oauth2 -> oauth2

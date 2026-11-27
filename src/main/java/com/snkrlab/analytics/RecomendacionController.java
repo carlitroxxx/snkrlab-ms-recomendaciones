@@ -21,7 +21,7 @@ public class RecomendacionController {
         this.cognitoIssuer = cognitoIssuer;
     }
 
-    @GetMapping("/api/recomendaciones")
+    @GetMapping("/api/v1/recomendaciones")
     public List<RecomendacionService.Recomendacion> obtener(
             @AuthenticationPrincipal Jwt jwt, HttpServletRequest request) {
         if (!request.getParameterMap().isEmpty())
